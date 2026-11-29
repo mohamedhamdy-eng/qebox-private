@@ -261,6 +261,11 @@ class _RewardsScreenState extends ConsumerState<RewardsScreen> {
                       ),
                     ),
                     FilledButton(
+                      // The theme makes filled buttons full width, which
+                      // cannot fit in a row.
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size(0, 44),
+                      ),
                       onPressed: locked || claimed
                           ? null
                           : () => setState(() => _redeemed.add(reward.id)),

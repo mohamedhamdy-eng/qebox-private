@@ -1,5 +1,6 @@
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import '../../../core/config/callable.dart';
 
 abstract class ChatRepository {
   Future<String> sendMessage(String message);
@@ -25,7 +26,7 @@ class FirebaseQBotRepository implements ChatRepository {
     if (_auth.currentUser == null) return _fallback.sendMessage(message);
     try {
       final result = await _functions
-          .httpsCallable('askQBot')
+          .callable('askQBot')
           .call<Map<Object?, Object?>>({'message': message});
       final answer = result.data['answer']?.toString().trim() ?? '';
       if (answer.isNotEmpty) return answer;

@@ -6,6 +6,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
+import '../../../core/config/callable.dart';
 import '../../../core/l10n/app_language.dart';
 import '../models/order.dart';
 
@@ -93,7 +94,7 @@ class FirestoreOrdersRepository implements OrdersRepository {
 
   Future<void> _call(String name, Map<String, Object?> data) async {
     try {
-      await _functions.httpsCallable(name).call<Object?>(data);
+      await _functions.callable(name).call<Object?>(data);
     } on FirebaseFunctionsException catch (error) {
       throw OrderSubmissionException(switch (error.code) {
         'failed-precondition' ||

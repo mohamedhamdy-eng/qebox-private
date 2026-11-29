@@ -6,6 +6,7 @@
 //   node scripts/local.js seed              products, a bundle and the accounts
 //   node scripts/local.js place normal      a normal order
 //   node scripts/local.js place bundle      an order with a bundle
+//   node scripts/local.js place home        Glade, Farida and Zeina (real barcodes)
 //   node scripts/local.js cancel <orderId>  the customer cancels
 //   node scripts/local.js edit <orderId>    staff change an item (+1 revision)
 //   node scripts/local.js prepare <orderId> staff set Preparing by hand
@@ -38,12 +39,27 @@ const PRODUCTS = {
   "toast": {name: "Sliced toast bread", categoryId: "bakery", price: 28},
   "black-tea-100": {name: "Black tea, 100 bags", categoryId: "drinks", price: 64},
   "bananas-1kg": {name: "Bananas 1 kg", categoryId: "fruit", price: 32},
+  // Real shop items, so a picker can scan the actual packs. Their barcodes are
+  // in the Preparation app's catalog (shared-setup.mjs): Qebox stores none.
+  "glade-fresh": {
+    name: "Glade air freshener, fresh", nameAr: "جليد معطر جو فريش",
+    categoryId: "household", price: 120,
+  },
+  "farida-air-fresh": {
+    name: "Farida air freshener", nameAr: "فريدة معطر جو",
+    categoryId: "household", price: 65,
+  },
+  "zeina-aroma-tissue": {
+    name: "Zeina aroma tissues", nameAr: "مناديل زينة أروما",
+    categoryId: "household", price: 30,
+  },
 };
 const CATEGORIES = {
   dairy: {name: "Dairy", nameAr: "ألبان", sortOrder: 1},
   bakery: {name: "Bakery", nameAr: "مخبوزات", sortOrder: 2},
   drinks: {name: "Drinks", nameAr: "مشروبات", sortOrder: 3},
   fruit: {name: "Fruit", nameAr: "فاكهة", sortOrder: 4},
+  household: {name: "Home care", nameAr: "منظفات ومعطرات", sortOrder: 5},
 };
 const BUNDLE = {
   id: "breakfast",
@@ -65,6 +81,14 @@ const CARTS = {
       {productId: "bananas-1kg", quantity: 1},
     ],
     total: 2 * 95 + 32 + 20,
+  },
+  home: {
+    items: [
+      {productId: "glade-fresh", quantity: 1},
+      {productId: "farida-air-fresh", quantity: 2},
+      {productId: "zeina-aroma-tissue", quantity: 3},
+    ],
+    total: 120 + 2 * 65 + 3 * 30 + 20,
   },
 };
 
@@ -93,7 +117,7 @@ async function seed() {
 
 async function place(kind) {
   const cart = CARTS[kind];
-  if (!cart) throw new Error("Use: place normal | place bundle");
+  if (!cart) throw new Error("Use: place normal | place bundle | place home");
   const now = Date.now();
   const suffix = Math.floor(Math.random() * 0x10000)
       .toString(16).toUpperCase().padStart(4, "0");
