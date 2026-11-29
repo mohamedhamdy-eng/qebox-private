@@ -44,17 +44,23 @@ Future<void> main() async {
   final functions = FirebaseFunctions.instanceFor(app: firebaseApp);
   if (AppFirebaseOptions.usesEmulators) {
     const host = AppFirebaseOptions.emulatorHost;
+    // On Android the plugins change 127.0.0.1 to 10.0.2.2, which only works
+    // in the Android emulator. A phone that uses `adb reverse` needs
+    // 127.0.0.1 as given, so the host is always used as written.
     await firebaseAuth.useAuthEmulator(
       host,
       AppFirebaseOptions.authEmulatorPort,
+      automaticHostMapping: false,
     );
     firestore.useFirestoreEmulator(
       host,
       AppFirebaseOptions.firestoreEmulatorPort,
+      automaticHostMapping: false,
     );
     functions.useFunctionsEmulator(
       host,
       AppFirebaseOptions.functionsEmulatorPort,
+      automaticHostMapping: false,
     );
   }
   if (AppFirebaseOptions.environment == AppEnvironment.development &&
@@ -161,11 +167,14 @@ Future<FirebaseApp> _initializeFirebase() async {
   final options = AppFirebaseOptions.currentPlatform;
   // The emulators get their own app name, so a login saved from the dev
   // project is not sent to them.
+  // The demo has its own app name too, so it never reuses a production login.
   final developmentAppName = AppFirebaseOptions.usesEmulators
       ? 'qebox-emulators'
+      : AppFirebaseOptions.environment == AppEnvironment.demo
+      ? 'qebox-demo'
       : 'qebox-development';
 
-  if (AppFirebaseOptions.environment == AppEnvironment.development ||
+  if (AppFirebaseOptions.environment != AppEnvironment.production ||
       AppFirebaseOptions.usesEmulators) {
     for (final app in Firebase.apps) {
       if (app.name == developmentAppName) return app;

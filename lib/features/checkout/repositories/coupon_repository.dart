@@ -1,4 +1,5 @@
 import 'package:cloud_functions/cloud_functions.dart';
+import '../../../core/config/callable.dart';
 
 class Coupon {
   const Coupon({
@@ -35,7 +36,7 @@ class CallableCouponRepository implements CouponRepository {
   @override
   Future<Coupon?> findByCode(String code) async {
     final result = await _functions
-        .httpsCallable('previewCoupon')
+        .callable('previewCoupon')
         .call<Map<Object?, Object?>?>({'code': code});
     final data = result.data;
     if (data == null) return null;
