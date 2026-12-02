@@ -37,6 +37,14 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        manifestPlaceholders["appLabel"] = "qebox_private"
+        // Demo builds (DEMO_APP_ID_SUFFIX=.demo) install beside the real app and use the
+        // demo Firebase project's own Android app.
+        def demoSuffix = System.getenv("DEMO_APP_ID_SUFFIX")
+        if (demoSuffix) {
+            applicationIdSuffix = demoSuffix
+            manifestPlaceholders["appLabel"] = "Qebox Demo"
+        }
     }
 
     signingConfigs {
@@ -59,4 +67,10 @@ android {
 
 flutter {
     source = "../.."
+}
+
+// Demo builds get their Firebase settings in code (AppFirebaseOptions); google-services.json
+// lists only the production app, so its step is skipped for them.
+if (System.getenv("DEMO_APP_ID_SUFFIX")) {
+    tasks.matching { it.name ==~ /process.*GoogleServices/ }.configureEach { enabled = false }
 }
