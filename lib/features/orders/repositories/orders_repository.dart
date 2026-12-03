@@ -184,6 +184,7 @@ class FirestoreOrdersRepository implements OrdersRepository {
     final address = rawAddress is Map ? rawAddress : const <String, dynamic>{};
     final status = switch (data['status']) {
       'Preparing' => OrderStatus.preparing,
+      'Prepared' => OrderStatus.prepared,
       'Driver Assigned' => OrderStatus.driverAssigned,
       'Out For Delivery' => OrderStatus.outForDelivery,
       'Delivered' => OrderStatus.delivered,

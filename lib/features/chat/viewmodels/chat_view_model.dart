@@ -377,6 +377,7 @@ class ChatViewModel extends StateNotifier<ChatState> {
     OrderStatus.placed => _t('received'),
     OrderStatus.scheduled => _t('scheduled'),
     OrderStatus.preparing => _t('being prepared'),
+    OrderStatus.prepared => _t('prepared and waiting for the driver'),
     OrderStatus.driverAssigned => _t('assigned to a driver'),
     OrderStatus.outForDelivery => _t('out for delivery'),
     OrderStatus.delivered => _t('delivered'),

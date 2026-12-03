@@ -133,7 +133,7 @@ test("cancellation and the start of preparation cannot both win", async () => {
   }
 });
 
-test("Preparation can only set Preparing", async () => {
+test("Preparation sets Preparing, Prepared and Out For Delivery only", async () => {
   await setStatus("Preparing", 1, "start-1");
   await assert.rejects(
       setStatus("Driver Assigned", 2, "next-1"),
@@ -143,6 +143,21 @@ test("Preparation can only set Preparing", async () => {
       setStatus("Preparing", 2, "start-2"),
       failsWith("INVALID_TRANSITION"),
   );
+  const prepared = await setStatus("Prepared", 2, "prepared-1");
+  assert.deepStrictEqual(prepared, {status: "Prepared", revision: 3});
+  const out = await setStatus("Out For Delivery", 3, "out-1");
+  assert.deepStrictEqual(out, {status: "Out For Delivery", revision: 4});
+  // Never Delivered: only the delivery side knows the customer has it.
+  await assert.rejects(
+      setStatus("Delivered", 4, "done-1"),
+      failsWith("INVALID_TRANSITION"),
+  );
+});
+
+test("Preparation hands over even when Prepared was not sent", async () => {
+  await setStatus("Preparing", 1, "start-1");
+  const out = await setStatus("Out For Delivery", 2, "out-1");
+  assert.strictEqual(out.status, "Out For Delivery");
 });
 
 test("staff move an order forward one step at a time", async () => {

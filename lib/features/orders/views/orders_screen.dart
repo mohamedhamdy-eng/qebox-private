@@ -435,6 +435,13 @@ class _OrderCard extends StatelessWidget {
           textColor: const Color(0xFF9A6A00),
         );
 
+      case OrderStatus.prepared:
+        return _StatusStyle(
+          label: tr('Prepared'),
+          backgroundColor: const Color(0xFFE8F5E9),
+          textColor: const Color(0xFF2E7D32),
+        );
+
       case OrderStatus.driverAssigned:
         return _StatusStyle(
           label: tr('Driver assigned'),

@@ -145,6 +145,12 @@ extension _OrderDetailsSections on OrderDetailsScreen {
               isLast: false,
             ),
             _JourneyStep(
+              title: tr('Prepared'),
+              completed: _isStepCompleted(order.status, OrderStatus.prepared),
+              current: order.status == OrderStatus.prepared,
+              isLast: false,
+            ),
+            _JourneyStep(
               title: tr('Driver assigned'),
               completed: _isStepCompleted(
                 order.status,

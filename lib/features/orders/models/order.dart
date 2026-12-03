@@ -2,6 +2,7 @@ enum OrderStatus {
   placed,
   scheduled,
   preparing,
+  prepared,
   driverAssigned,
   outForDelivery,
   delivered,

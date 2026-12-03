@@ -138,14 +138,17 @@ class OrderDetailsScreen extends ConsumerWidget {
       case OrderStatus.preparing:
         return 2;
 
-      case OrderStatus.driverAssigned:
+      case OrderStatus.prepared:
         return 3;
 
-      case OrderStatus.outForDelivery:
+      case OrderStatus.driverAssigned:
         return 4;
 
-      case OrderStatus.delivered:
+      case OrderStatus.outForDelivery:
         return 5;
+
+      case OrderStatus.delivered:
+        return 6;
 
       case OrderStatus.cancelled:
         return -1;
@@ -323,6 +326,13 @@ class OrderDetailsScreen extends ConsumerWidget {
           label: tr('Preparing'),
           backgroundColor: const Color(0xFFFFF4D6),
           textColor: const Color(0xFF9A6A00),
+        );
+
+      case OrderStatus.prepared:
+        return _StatusStyle(
+          label: tr('Prepared'),
+          backgroundColor: const Color(0xFFE8F5E9),
+          textColor: const Color(0xFF2E7D32),
         );
 
       case OrderStatus.driverAssigned:

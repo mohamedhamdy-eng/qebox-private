@@ -438,22 +438,31 @@ const STATUSES = new Set([
   "Pending",
   "Scheduled",
   "Preparing",
+  "Prepared",
   "Driver Assigned",
   "Out For Delivery",
   "Delivered",
   "Cancelled",
 ]);
-// The Preparation system only reports that picking has started.
+// The Preparation system reports its own steps: picking started, picking and
+// its checks finished, and the order handed to the delivery pilot. It never
+// sets Delivered: only the delivery side knows the customer has the order.
 const PREPARATION_STEPS = {
-  "Pending": "Preparing",
-  "Scheduled": "Preparing",
+  "Pending": ["Preparing"],
+  "Scheduled": ["Preparing"],
+  "Preparing": ["Prepared", "Out For Delivery"],
+  "Prepared": ["Out For Delivery"],
+  "Driver Assigned": ["Out For Delivery"],
 };
-// Staff move an order forward one step at a time.
+// Staff move an order forward one step at a time. "Prepared" is optional, so
+// staff can still go from Preparing straight to Driver Assigned.
 const STAFF_STEPS = {
-  ...PREPARATION_STEPS,
-  "Preparing": "Driver Assigned",
-  "Driver Assigned": "Out For Delivery",
-  "Out For Delivery": "Delivered",
+  "Pending": ["Preparing"],
+  "Scheduled": ["Preparing"],
+  "Preparing": ["Prepared", "Driver Assigned"],
+  "Prepared": ["Driver Assigned", "Out For Delivery"],
+  "Driver Assigned": ["Out For Delivery"],
+  "Out For Delivery": ["Delivered"],
 };
 const REQUEST_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/;
 
@@ -546,7 +555,7 @@ async function updateOrderStatus(db, request) {
           "The order changed. Read it again and retry.", current,
       );
     }
-    if (steps[order.status] !== input.status) {
+    if (!(steps[order.status] || []).includes(input.status)) {
       throw statusError(
           "failed-precondition", "INVALID_TRANSITION",
           `The order cannot move from ${order.status} to ${input.status}.`,
