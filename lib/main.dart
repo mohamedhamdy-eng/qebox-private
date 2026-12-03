@@ -167,14 +167,16 @@ Future<FirebaseApp> _initializeFirebase() async {
   final options = AppFirebaseOptions.currentPlatform;
   // The emulators get their own app name, so a login saved from the dev
   // project is not sent to them.
-  // The demo has its own app name too, so it never reuses a production login.
   final developmentAppName = AppFirebaseOptions.usesEmulators
       ? 'qebox-emulators'
       : AppFirebaseOptions.environment == AppEnvironment.demo
       ? 'qebox-demo'
       : 'qebox-development';
 
-  if (AppFirebaseOptions.environment != AppEnvironment.production ||
+  // The demo is the default app: on Android, Firestore looks the default app up
+  // itself, and the demo build has its own package ID, so it never shares a
+  // login with the production app.
+  if (AppFirebaseOptions.environment == AppEnvironment.development ||
       AppFirebaseOptions.usesEmulators) {
     for (final app in Firebase.apps) {
       if (app.name == developmentAppName) return app;
